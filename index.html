@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>glassbeetle</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>glassbeetle</h1>
+<p class="desc">A local-first AI agent platform for connecting and orchestrating multiple AI mod</p>
+<div class="forknote">This is a fork of <a href="https://github.com/Open-Glassbeetle/glassbeetle">Open-Glassbeetle/glassbeetle</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>Glassbeetle</h1>
+<p><a href="https://github.com/Open-Glassbeetle/glassbeetle/actions/workflows/ci.yml"><img src="https://github.com/Open-Glassbeetle/glassbeetle/actions/workflows/ci.yml/badge.svg" alt="CI" style="max-width: 100%;"></a><br>
+<a href="LICENSE"><img src="https://camo.githubusercontent.com/3f66e5c1e948d61ed1824c4de00ca0cfdf12d13a6e274045433807519130c96e/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4d49542d626c75652e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/license-MIT-blue.svg" style="max-width: 100%;"></a><br>
+<a href="https://github.com/Open-Glassbeetle/glassbeetle/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"><img src="https://camo.githubusercontent.com/964d6ce53a8b51dc277a98e788ee95b62a130a67bc61f3c38754ce38cb96bf16/68747470733a2f2f696d672e736869656c64732e696f2f6769746875622f6973737565732f4f70656e2d476c617373626565746c652f676c617373626565746c652f676f6f64253230666972737425323069737375653f6c6162656c3d676f6f64253230666972737425323069737375657326636f6c6f723d373035376666" alt="Good first issues" data-canonical-src="https://img.shields.io/github/issues/Open-Glassbeetle/glassbeetle/good%20first%20issue?label=good%20first%20issues&amp;color=7057ff" style="max-width: 100%;"></a><br>
+<a href="CONTRIBUTING.md"><img src="https://camo.githubusercontent.com/96ca0f02e555997e8620070869823c01b79b3c60540e84924c968c3b02994217/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f636f6e747269627574696f6e732d77656c636f6d652d627269676874677265656e2e737667" alt="Contributions welcome" data-canonical-src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg" style="max-width: 100%;"></a></p>
+<p>A NestJS backend, an Angular frontend, and a Tauri desktop shell in one npm<br>
+workspace — all three start with a single command.</p>
+<p><strong>New here?</strong> <a href="CONTRIBUTING.md"><code class="notranslate">CONTRIBUTING.md</code></a> is the short path from a<br>
+clone to a merged pull request, and there is<br>
+<a href="https://github.com/Open-Glassbeetle/glassbeetle/issues">a backlog of self-contained issues</a><br>
+waiting for someone to pick them up.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install
+npm run dev</pre></div>
+<p><code class="notranslate">npm run dev</code> boots the API, boots the Angular dev server, waits until both<br>
+answer, then opens the Tauri window. Closing the window shuts the other two<br>
+down.</p>
+<h2>Layout</h2>
+<pre class="notranslate"><code class="notranslate">glassbeetle/
+├── apps/
+│   ├── api/                  NestJS 12 backend  → http://localhost:3000/api/v1
+│   ├── web/                  Angular 21 frontend → http://localhost:4200
+│   └── desktop/src-tauri/    Tauri 2 shell (Rust)
+├── data/                     The SQL schema, one file per table
+├── docs/                     Conventions and design records
+├── scripts/                  Repository tooling (npm run stop)
+└── package.json              npm workspaces + orchestration scripts
+</code></pre>
+<p>The API is the only process that opens the SQLite database — not the frontend,<br>
+not the Rust shell. <code class="notranslate">data/</code> holds the schema as executable SQL, applied in the<br>
+order declared in<br>
+<a href="apps/api/src/database/schema-migrations.ts"><code class="notranslate">apps/api/src/database/schema-migrations.ts</code></a>.<br>
+The <a href="docs/README.md">documentation index</a> points to the project's conventions,<br>
+design records, and proposals.</p>
+<p>The three tiers talk to each other like this:</p>
+<ul>
+<li>The Tauri window loads <code class="notranslate">http://localhost:4200</code> in development, and the<br>
+prebuilt Angular bundle (<code class="notranslate">apps/web/dist/web/browser</code>) in a packaged build.</li>
+<li>Angular calls the API at <code class="notranslate">http://localhost:3000/api/v1</code>, configured in<br>
+<code class="notranslate">apps/web/src/environments/</code>. The URL is absolute on purpose: a packaged<br>
+Tauri app is served from <code class="notranslate">tauri://localhost</code>, so a relative <code class="notranslate">/api</code> would<br>
+resolve against the custom protocol instead of the NestJS server.</li>
+<li>NestJS allows exactly three CORS origins — the dev server, the macOS/Linux<br>
+webview (<code class="notranslate">tauri://localhost</code>) and the Windows webview<br>
+(<code class="notranslate">http://tauri.localhost</code>). The API binds to <code class="notranslate">127.0.0.1</code> and has no<br>
+authentication, so the allowlist is what stops any website the user visits<br>
+from reading their data over <code class="notranslate">localhost</code>. Override it with<br>
+<code class="notranslate">GLASSBEETLE_CORS_ORIGINS</code> if you run the frontend on a different port.</li>
+<li>Rust and Angular talk through events rather than through a command surface.<br>
+The native menu emits <code class="notranslate">glassbeetle://menu</code> with an action id, which the<br>
+Angular shell carries out; the shell emits <code class="notranslate">glassbeetle://ready</code> once it has<br>
+painted, which is what makes the window appear. See<br>
+<a href="apps/desktop/src-tauri/src/menu.rs"><code class="notranslate">apps/desktop/src-tauri/src/menu.rs</code></a>.</li>
+</ul>
+<h2>Scripts</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">npm run dev</code></td>
+<td>API + Angular + Tauri window (the one command)</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm start</code></td>
+<td>Alias for <code class="notranslate">npm run dev</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run dev:api</code></td>
+<td>Just the NestJS API, in watch mode</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run dev:web</code></td>
+<td>Just the Angular dev server</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run stop</code></td>
+<td>Stop the API, the dev server and the Tauri window</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run build</code></td>
+<td>Compile the API and build the Angular bundle</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run build:sidecar</code></td>
+<td>Compile the self-contained NestJS API sidecar binary</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run build:desktop</code></td>
+<td>Build the API, sidecar, and bundle the desktop app</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm test</code></td>
+<td>Run the API and frontend unit tests</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run lint</code></td>
+<td>Lint workspaces that define a <code class="notranslate">lint</code> script (API today)</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run format</code></td>
+<td>Format API + web sources with Prettier</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run format:check</code></td>
+<td>Check formatting without writing</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run test:e2e -w @glassbeetle/api</code></td>
+<td>Run the API end-to-end tests</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run openapi:export -w @glassbeetle/api</code></td>
+<td>Write the OpenAPI spec to a file</td>
+</tr>
+<tr>
+<td><code class="notranslate">npm run clean</code></td>
+<td>Remove <code class="notranslate">dist/</code> output and the Rust <code class="notranslate">target/</code> directory</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p><code class="notranslate">npm run dev</code> shuts all three tiers down when you close the Tauri window, but a<br>
+crashed terminal or a detached run can leave the API or the dev server holding<br>
+their port — and the next start then fails with <code class="notranslate">EADDRINUSE</code>. <code class="notranslate">npm run stop</code><br>
+clears that: it finds whatever is listening on 3000 and 4200, stops the<br>
+watchers as well as the servers so nothing restarts itself, and leaves other<br>
+projects alone. It works on Windows, macOS and Linux, and is safe to run when<br>
+nothing is up.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm run stop -- --dry-run   <span class="pl-c"><span class="pl-c">#</span> show what would be stopped, kill nothing</span>
+API_PORT=3001 npm run stop  <span class="pl-c"><span class="pl-c">#</span> non-default ports</span></pre></div>
+<h2>Frontend</h2>
+<p>The UI is an agent workspace built on Angular and Angular Material: a rail<br>
+carrying the live agent roster beside every screen, a ⌘K command palette over<br>
+agents, memory and prompts, and a workspace per agent showing the context it is<br>
+configured to draw on.</p>
+<p>It covers the endpoints the API implements — the user's own profile, the<br>
+spending budget, agents (profile picture and private memories included),<br>
+teams and their rosters, chats, shared memory, system prompts and service<br>
+health. The modules that are still empty controllers have no screens.</p>
+<p>Where the schema promises more than the API serves, the UI says so rather than<br>
+mocking it: agents show configuration <em>readiness</em> rather than an invented run<br>
+state, the feed is labelled as configuration history, the spending screen<br>
+states that nothing writes <code class="notranslate">usage_events</code> yet rather than presenting an<br>
+untouched budget as a measurement, a chat shows the turns the API serves but no<br>
+composer because nothing generates a reply yet, and model assignment is<br>
+disabled with its reason stated because <code class="notranslate">agents.model_id</code> references a <code class="notranslate">models</code><br>
+table that has no endpoint to populate it.</p>
+<p>Structure, conventions and the capability probe that drives that last point are<br>
+documented in <a href="apps/web/README.md"><code class="notranslate">apps/web/README.md</code></a>. Read it before adding<br>
+a screen.</p>
+<h2>API</h2>
+<p>The API is served under <code class="notranslate">/api/v1</code> and is documented with OpenAPI:</p>
+<ul>
+<li>interactive docs — <a href="http://localhost:3000/api/docs" rel="nofollow">http://localhost:3000/api/docs</a></li>
+<li>raw document — <a href="http://localhost:3000/api/docs-json" rel="nofollow">http://localhost:3000/api/docs-json</a>, or <code class="notranslate">npm run openapi:export -w @glassbeetle/api</code></li>
+</ul>
+<p>Conventions every endpoint follows — routing, resource representation,<br>
+validation, the error envelope, configuration and security boundaries — are<br>
+documented in <a href="docs/api-conventions.md"><code class="notranslate">docs/api-conventions.md</code></a>. Read it<br>
+before adding an endpoint.</p>
+<h3>Configuration</h3>
+<p>Every setting is optional; the API starts with per-user defaults and does not<br>
+require a <code class="notranslate">.env</code> file. See <a href="apps/api/.env.example"><code class="notranslate">apps/api/.env.example</code></a> for<br>
+the full list.</p>
+<p>Application data (the SQLite database, uploaded files, artifacts and backups)<br>
+lives outside the repository, in a per-user directory:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Platform</th>
+<th>Default data directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code class="notranslate">~/Library/Application Support/Glassbeetle</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code class="notranslate">%APPDATA%\Glassbeetle</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code class="notranslate">$XDG_DATA_HOME/glassbeetle</code>, else <code class="notranslate">~/.local/share/glassbeetle</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Override it with <code class="notranslate">GLASSBEETLE_DATA_DIR</code> (absolute paths only).</p>
+<h2>Requirements</h2>
+<ul>
+<li>Node.js 24, version 24.15.0 or newer within that major (<code class="notranslate">.nvmrc</code> pins the CI version)</li>
+<li>Rust toolchain (<code class="notranslate">rustup</code>), plus the platform prerequisites for Tauri 2 —<br>
+Xcode Command Line Tools on macOS</li>
+</ul>
+<h2>Packaging and Sidecar Architecture</h2>
+<p><code class="notranslate">npm run build:desktop</code> produces a fully self-contained, installable application that embeds the NestJS API server inside the app bundle as a <a href="https://v2.tauri.app/develop/sidecar/" rel="nofollow">Tauri sidecar</a>. The packaged app runs out of the box on machines without Node.js installed.</p>
+<h3>How it works</h3>
+<ol>
+<li>
+<p><strong>Self-contained Sidecar Binary (<code class="notranslate">glassbeetle-api</code>)</strong>:</p>
+<ul>
+<li>The <code class="notranslate">@glassbeetle/api</code> TypeScript source is compiled to <code class="notranslate">dist/</code>.</li>
+<li>Production runtime dependencies (including <code class="notranslate">better-sqlite3</code>'s native <code class="notranslate">.node</code> addon) and the host Node.js runtime executable are packaged into a compressed payload archive (<code class="notranslate">sidecar_payload.tar.gz</code>).</li>
+<li>A standalone Rust launcher (<code class="notranslate">apps/desktop/src-tauri/src/bin/sidecar.rs</code>) embeds the payload archive and is compiled into <code class="notranslate">apps/desktop/src-tauri/binaries/glassbeetle-api-&lt;target-triple&gt;</code>.</li>
+<li>On first run, the sidecar unpacks its payload into a versioned cache directory (<code class="notranslate">~/Library/Caches/Glassbeetle/api-sidecar/&lt;hash&gt;/</code> on macOS, <code class="notranslate">%LOCALAPPDATA%\Glassbeetle\cache\api-sidecar\&lt;hash&gt;\</code> on Windows, <code class="notranslate">~/.cache/glassbeetle/api-sidecar/&lt;hash&gt;/</code> on Linux). On subsequent runs, it executes immediately in ~160ms.</li>
+<li>On Unix systems, the sidecar runner replaces itself with the Node process using <code class="notranslate">exec()</code>, eliminating intermediate wrapper overhead.</li>
+</ul>
+</li>
+<li>
+<p><strong>Process Lifecycle and Orphan Prevention</strong>:</p>
+<ul>
+<li>In packaged builds, the Tauri shell starts the sidecar on launch and polls <code class="notranslate">http://127.0.0.1:3000/api/v1/health</code> in the background.</li>
+<li>The desktop window remains hidden until the API responds with <code class="notranslate">200 OK</code>, matching the <code class="notranslate">glassbeetle://ready</code> event sequencing.</li>
+<li><strong>Graceful Shutdown</strong>: When the user closes the window or quits (Cmd+Q), the shell sends <code class="notranslate">SIGTERM</code> to the API process. NestJS shutdown hooks execute, releasing the SQLite handle and HTTP listener before exiting.</li>
+<li><strong>Ungraceful Termination / Crash Protection</strong>: The shell connects a standard input pipe to the sidecar. If the desktop app crashes or is killed ungracefully (<code class="notranslate">kill -9</code>), the OS kernel closes the pipe. The API monitors stdin EOF and its parent PID, terminating immediately if orphaned. No background processes hold port 3000 afterwards.</li>
+<li><strong>Port Conflict Handling</strong>: If port 3000 is already in use by another service on launch, the shell detects the conflict, avoids spawning a colliding process, and presents a visible, styled in-window error card with instructions (<code class="notranslate">npm run stop</code>).</li>
+</ul>
+</li>
+<li>
+<p><strong>Shared User Data</strong>:</p>
+<ul>
+<li>Packaged builds and development builds use the exact same per-user data directory (<code class="notranslate">~/Library/Application Support/Glassbeetle</code> on macOS). Data created in development is immediately accessible in the packaged app, and vice versa.</li>
+</ul>
+</li>
+<li>
+<p><strong>Process Tree</strong>:</p>
+<pre lang="text" class="notranslate"><code class="notranslate">glassbeetle.app/Contents/MacOS/glassbeetle-desktop
+└── node dist/main.js (exec'd from glassbeetle-api)
+</code></pre>
+</li>
+</ol>
+<h3>Building the Desktop Application</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> Build the entire application (API, sidecar, Angular frontend, and Tauri bundle):</span>
+npm run build:desktop
+
+<span class="pl-c"><span class="pl-c">#</span> Or compile only the sidecar binary:</span>
+npm run build:sidecar</pre></div>
+<h3>Debugging the Sidecar</h3>
+<ul>
+<li><strong>Logs</strong>: Run the packaged executable directly from the terminal to see standard output and error streams:
+<div class="highlight highlight-source-shell"><pre class="notranslate">./apps/desktop/src-tauri/target/release/bundle/macos/glassbeetle.app/Contents/MacOS/glassbeetle-desktop</pre></div>
+</li>
+<li><strong>Force Sidecar in Dev</strong>: Test sidecar lifecycle behavior in debug builds by setting:
+<div class="highlight highlight-source-shell"><pre class="notranslate">GLASSBEETLE_FORCE_SIDECAR=1 npm run tauri:dev -w @glassbeetle/desktop</pre></div>
+</li>
+<li><strong>Check Port Listeners</strong>:
+<div class="highlight highlight-source-shell"><pre class="notranslate">lsof -nP -iTCP:3000 -sTCP:LISTEN</pre></div>
+</li>
+</ul>
+<h2>Contributing</h2>
+<p>Glassbeetle is meant to be built by more than one person, and the backlog is<br>
+deliberately sliced so that you can finish a piece of it without reading the<br>
+whole codebase. Most open issues name a single endpoint or a single screen and<br>
+come with acceptance criteria already written.</p>
+<ul>
+<li><a href="CONTRIBUTING.md"><strong>Contributing guide</strong></a> — setup, the fast dev loop without<br>
+Rust or Tauri, the conventions, and what makes a pull request easy to merge</li>
+<li><a href="https://github.com/Open-Glassbeetle/glassbeetle/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"><strong>Good first issues</strong></a><br>
+— scoped for a first contribution</li>
+<li><a href="CONTRIBUTORS.md"><strong>Contributors</strong></a> — everyone who has helped build this</li>
+<li><a href="CODE_OF_CONDUCT.md"><strong>Code of Conduct</strong></a> · <a href="SECURITY.md"><strong>Security policy</strong></a></li>
+</ul>
+<p>Questions are welcome as issues, and an unfinished change is welcome as a draft<br>
+pull request. You do not need permission to start.</p>
+<p>Conventions live next to the code they govern:<br>
+<a href="docs/api-conventions.md"><code class="notranslate">docs/api-conventions.md</code></a> before adding an endpoint,<br>
+<a href="apps/web/README.md"><code class="notranslate">apps/web/README.md</code></a> before adding a screen,<br>
+<a href="docs/testing.md"><code class="notranslate">docs/testing.md</code></a> before writing a test.</p>
+<h2>Toolchain notes</h2>
+<p><strong>Node.js 24.15.0 is the minimum supported runtime.</strong> <code class="notranslate">better-sqlite3</code> requires<br>
+Node 22 or newer, and the locked NestJS schematics and Angular devkit require<br>
+<code class="notranslate">^22.22.3 || ^24.15.0 || &gt;=26.0.0</code>. Node 24 satisfies both without downgrading<br>
+the database driver. The supported range is <code class="notranslate">^24.15.0</code>; other Node majors are<br>
+not part of the tested toolchain.</p>
+<p>All four CI jobs read the same exact version from <a href=".nvmrc"><code class="notranslate">.nvmrc</code></a>. If you<br>
+use nvm, run <code class="notranslate">nvm install</code> and <code class="notranslate">nvm use</code> from the repository root. Keep that<br>
+pin, <code class="notranslate">package.json</code>'s engine range and the lockfile's root metadata in step<br>
+when changing the runtime. CI uses <code class="notranslate">npm ci --engine-strict</code> so incompatible<br>
+dependency engines fail at installation rather than becoming warnings.</p>
+<p>After switching Node versions, run <code class="notranslate">npm ci</code> to reinstall native dependencies<br>
+for the new Node ABI. Use the committed lockfile for ordinary setup; if it<br>
+needs regenerating, use <code class="notranslate">npx npm@latest install</code> rather than the old npm<br>
+11.3.0 that failed on Vitest's peer graph.</p>
+<p><strong>Angular remains on 21.</strong> A major frontend upgrade is a separate migration;<br>
+Dependabot continues to ignore Angular majors.</p>
+<h2>Licence</h2>
+<p><a href="LICENSE">MIT</a>. Contributions are accepted under the same terms.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/glassbeetle">View on GitHub</a></footer>
+</main></body></html>
